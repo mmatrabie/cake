@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a6b4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دفتر المبيعات">
+<title>دفتر المبيعات</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4f6f5;color:#1a1a1a;font-size:14px;direction:rtl}
+:root{--c1:#1a6b4a;--c2:#e8f5ef;--cdanger:#c0392b;--cwarn:#e67e22;--capp:#3730a3;--capp2:#eef2ff;--gray:#f4f6f5;--border:#e0e0e0}
+.app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;background:#fff;box-shadow:0 0 20px rgba(0,0,0,.1)}
+/* Header */
+header{background:var(--c1);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding-top:max(12px, env(safe-area-inset-top))}
+header h1{font-size:16px;font-weight:600}
+.dbadge{font-size:11px;opacity:.85;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px}
+/* Content */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+/* Bottom Nav */
+.bnav{display:flex;background:#fff;border-top:1px solid var(--border);flex-shrink:0;padding-bottom:max(8px, env(safe-area-inset-bottom))}
+.bnav button{flex:1;border:none;background:transparent;cursor:pointer;padding:8px 4px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#888;min-width:0}
+.bnav button.active{color:var(--c1)}
+.bnav button .ico{font-size:20px;line-height:1}
+.bnav button .lbl{font-size:10px;white-space:nowrap}
+/* Pages */
+.page{display:none;padding:12px}
+.page.active{display:block}
+.card{background:#fff;border-radius:12px;border:1px solid var(--border);padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.ctitle{font-size:12px;font-weight:600;color:#666;margin-bottom:10px;text-transform:uppercase;letter-spacing:.3px}
+/* Forms */
+.flbl{display:block;font-size:11px;color:#666;margin:8px 0 3px;font-weight:500}
+.flbl:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;outline:none;-webkit-appearance:none;appearance:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(26,107,74,.1)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 10px center;padding-left:30px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* صف صنف */
+.ih{display:grid;grid-template-columns:1fr 60px 68px 32px;gap:5px;margin-bottom:5px}
+.ih span{font-size:10px;color:#888;font-weight:500}
+.ir{display:grid;grid-template-columns:1fr 60px 68px 32px;gap:5px;align-items:center;margin-bottom:8px}
+.ir select,.ir input{font-size:12px;padding:8px 6px}
+.ir select{padding-left:6px;background-image:none}
+/* صف دفع */
+.ph{display:grid;grid-template-columns:1fr 95px 32px;gap:5px;margin-bottom:5px}
+.ph span{font-size:10px;color:#888;font-weight:500}
+.pr{display:grid;grid-template-columns:1fr 95px 32px;gap:5px;align-items:center;margin-bottom:8px}
+.pr select{font-size:12px;padding:8px 4px;background-image:none}
+.pr input{font-size:12px;padding:8px 8px}
+.bdel{background:none;border:none;color:var(--cdanger);cursor:pointer;font-size:20px;line-height:1;padding:0;width:32px;text-align:center}
+.badd{background:var(--c2);color:var(--c1);border:1.5px dashed var(--c1);border-radius:8px;padding:9px;width:100%;cursor:pointer;font-size:13px;margin-bottom:10px;font-family:inherit}
+.baddapp{background:var(--capp2);color:var(--capp);border:1.5px dashed #818cf8;border-radius:8px;padding:8px;width:100%;cursor:pointer;font-size:13px;margin-bottom:10px;font-family:inherit}
+/* الإجمالي */
+.totbox{background:var(--c2);border-radius:10px;padding:12px;margin-bottom:10px}
+.totmain{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin-bottom:8px}
+.tl{font-size:10px;color:#555}
+.tv{font-size:14px;font-weight:700;color:var(--c1)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding-top:8px;border-top:1px solid #b7dfcc}
+.chip{background:#fff;border:1px solid #b7dfcc;border-radius:20px;padding:3px 10px;font-size:11px;color:var(--c1);font-weight:500}
+.debtbadge{background:#fdecea;border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;color:var(--cdanger);border:1px solid #f5c6cb}
+.bsave{background:var(--c1);color:#fff;border:none;border-radius:10px;padding:13px;width:100%;cursor:pointer;font-size:15px;font-weight:600;margin-top:4px;font-family:inherit;box-shadow:0 4px 12px rgba(26,107,74,.3)}
+.bsave:active{transform:scale(.98);opacity:.9}
+/* Stats */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sc{background:#fff;border-radius:10px;border:1px solid var(--border);padding:12px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.sv{font-size:15px;font-weight:700}
+.sl{font-size:10px;color:#888;margin-top:2px}
+/* فاتورة قائمة */
+.invcard{background:#fff;border-radius:10px;border:1px solid var(--border);padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:border-color .2s}
+.invcard:active{border-color:var(--c1);background:#f9fffe}
+.invh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.bdg{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.bp{background:#d4edda;color:#155724}
+.bd{background:#f8d7da;color:#721c24}
+.bpa{background:#fff3cd;color:#856404}
+/* فلتر */
+.fbar{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.fbar::-webkit-scrollbar{display:none}
+.fbar button{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:12px;color:#666;white-space:nowrap;font-family:inherit;flex-shrink:0}
+.fbar button.active{background:var(--c1);color:#fff;border-color:var(--c1)}
+/* Modal */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-end;justify-content:center}
+.mbg.open{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.mc{background:none;border:none;cursor:pointer;font-size:24px;color:#999;line-height:1;padding:0}
+.dr{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.dr:last-child{border-bottom:none}
+.dl{color:#888}
+/* إدارة */
+.prow{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:7px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pn{font-weight:600;font-size:13px}
+.pp{color:var(--c1);font-size:12px;margin-top:2px}
+.racts{display:flex;gap:6px}
+.bedit{background:var(--c2);color:var(--c1);border:1px solid var(--c1);border-radius:7px;padding:5px 11px;cursor:pointer;font-size:12px;font-family:inherit}
+.bdelprod{background:#fdecea;color:var(--cdanger);border:1px solid #f5c6cb;border-radius:7px;padding:5px 11px;cursor:pointer;font-size:12px;font-family:inherit}
+.aform{background:var(--c2);border-radius:10px;padding:14px;margin-bottom:13px;border:1.5px dashed var(--c1)}
+.aform.isapp{background:var(--capp2);border-color:#818cf8}
+.aft{font-size:13px;font-weight:600;color:var(--c1);margin-bottom:10px}
+.aform.isapp .aft{color:var(--capp)}
+.baddp{background:var(--c1);color:#fff;border:none;border-radius:8px;padding:10px;width:100%;cursor:pointer;font-size:13px;margin-top:7px;font-family:inherit;font-weight:600}
+.baddp.isapp{background:var(--capp)}
+/* Bars */
+.br{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:11px}
+.brl{width:72px;color:#666;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brt{flex:1;background:#f0f0f0;border-radius:4px;height:14px;overflow:hidden}
+.brf{height:100%;background:var(--c1);border-radius:4px}
+.brv{width:52px;text-align:right;font-weight:600;color:var(--c1)}
+.empty{text-align:center;padding:32px 20px;color:#aaa;font-size:13px}
+.empty .eico{font-size:36px;margin-bottom:8px}
+/* Toast */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;z-index:300;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.toast.show{opacity:1}
+.aico{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--capp);color:#fff;font-size:9px;font-weight:700;align-items:center;justify-content:center;margin-left:6px;flex-shrink:0}
+/* Offline badge */
+.offline-bar{background:#e67e22;color:#fff;text-align:center;font-size:11px;padding:4px;display:none}
+.offline-bar.show{display:block}
+/* Section separator */
+.sep{font-size:11px;font-weight:600;color:#888;margin:4px 0 8px;padding-right:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>📦 دفتر المبيعات</h1>
+    <span class="dbadge" id="hdr-date"></span>
+  </header>
+  <div class="offline-bar" id="offline-bar">⚠️ لا يوجد اتصال بالإنترنت — التطبيق يعمل offline</div>
+
+  <div class="content" id="content">
+    <!-- فاتورة جديدة -->
+    <div id="page-new" class="page active">
+      <div class="card">
+        <div class="ctitle">فاتورة جديدة</div>
+        <div class="g2">
+          <div><span class="flbl">التاريخ</span><input type="date" id="f-date"></div>
+          <div><span class="flbl">الوقت</span><input type="time" id="f-time"></div>
+        </div>
+        <span class="flbl">اسم الزبون</span><input type="text" id="f-name" placeholder="اسم الزبون">
+        <span class="flbl">رقم الجوال</span><input type="tel" id="f-phone" placeholder="05xxxxxxxx">
+      </div>
+
+      <div class="card">
+        <div class="ctitle">الأصناف</div>
+        <div class="ih"><span>الصنف</span><span>الكمية</span><span>السعر ₪</span><span></span></div>
+        <div id="items-c"></div>
+        <button class="badd" onclick="addItem()">＋ إضافة صنف</button>
+      </div>
+
+      <div class="card">
+        <div class="ctitle">طرق الدفع</div>
+        <div class="sep">📱 دفع بالتطبيق</div>
+        <div class="ph"><span>التطبيق</span><span>المبلغ ₪</span><span></span></div>
+        <div id="pay-c"></div>
+        <button class="baddapp" onclick="addPayApp()">＋ إضافة تطبيق دفع</button>
+
+        <div style="border-top:1px solid #f0f0f0;padding-top:12px;margin-top:4px">
+          <span class="flbl" style="margin-top:0">💵 مدفوع كاش ₪</span>
+          <input type="number" id="f-cash" placeholder="0" oninput="calcT()" min="0">
+        </div>
+
+        <div class="totbox" style="margin-top:13px">
+          <div class="totmain">
+            <div><div class="tl">إجمالي الفاتورة</div><div class="tv" id="t-tot">0 ₪</div></div>
+            <div><div class="tl">إجمالي التطبيقات</div><div class="tv" id="t-app">0 ₪</div></div>
+            <div><div class="tl">كاش</div><div class="tv" id="t-cash">0 ₪</div></div>
+          </div>
+          <div class="chips" id="t-chips"></div>
+        </div>
+        <div id="t-debt" style="display:none" class="debtbadge">💸 متبقي (دين): <strong id="t-dv">0 ₪</strong></div>
+
+        <span class="flbl">ملاحظات</span>
+        <input type="text" id="f-note" placeholder="أي ملاحظة...">
+        <button class="bsave" onclick="saveInv()">💾 حفظ الفاتورة</button>
+      </div>
+    </div>
+
+    <!-- السجلات -->
+    <div id="page-list" class="page">
+      <input type="text" id="s-inp" placeholder="🔍 بحث باسم الزبون..." oninput="renderList()" style="margin-bottom:10px">
+      <div class="fbar">
+        <button class="active" onclick="setF('all',this)">الكل</button>
+        <button onclick="setF('paid',this)">مدفوع ✓</button>
+        <button onclick="setF('partial',this)">جزئي</button>
+        <button onclick="setF('debt',this)">دين !</button>
+      </div>
+      <div id="list-c"></div>
+    </div>
+
+    <!-- الديون -->
+    <div id="page-debts" class="page">
+      <div class="sg" style="grid-template-columns:1fr 1fr">
+        <div class="sc"><div class="sv" id="d-tot" style="color:var(--cdanger)">0 ₪</div><div class="sl">إجمالي الديون</div></div>
+        <div class="sc"><div class="sv" id="d-cnt">0</div><div class="sl">عدد الزبائن</div></div>
+      </div>
+      <div id="debts-c"></div>
+    </div>
+
+    <!-- التقارير -->
+    <div id="page-reports" class="page">
+      <div class="fbar">
+        <button class="active" onclick="setRP('today',this)">اليوم</button>
+        <button onclick="setRP('week',this)">الأسبوع</button>
+        <button onclick="setRP('month',this)">الشهر</button>
+      </div>
+      <div class="sg">
+        <div class="sc"><div class="sv" id="r-sales">0 ₪</div><div class="sl">المبيعات</div></div>
+        <div class="sc"><div class="sv" id="r-app" style="color:var(--capp)">0 ₪</div><div class="sl">تطبيقات</div></div>
+        <div class="sc"><div class="sv" id="r-cash" style="color:var(--cwarn)">0 ₪</div><div class="sl">كاش</div></div>
+      </div>
+      <div class="sg" style="grid-template-columns:1fr 1fr">
+        <div class="sc"><div class="sv" id="r-inv">0</div><div class="sl">فواتير</div></div>
+        <div class="sc"><div class="sv" id="r-debt" style="color:var(--cdanger)">0 ₪</div><div class="sl">ديون المدة</div></div>
+      </div>
+      <div class="card"><div class="ctitle">تحصيل حسب التطبيق</div><div id="app-stats"></div></div>
+      <div class="card"><div class="ctitle">أعلى الأصناف مبيعاً</div><div id="top-items"></div></div>
+    </div>
+
+    <!-- الأصناف -->
+    <div id="page-products" class="page">
+      <div class="aform">
+        <div class="aft" id="pft">➕ إضافة صنف جديد</div>
+        <span class="flbl">اسم الصنف</span><input type="text" id="p-n" placeholder="مثال: كيتو، زيت...">
+        <span class="flbl">الفئة (اختياري)</span><input type="text" id="p-c" placeholder="مثال: مشروبات...">
+        <span class="flbl">السعر الافتراضي ₪</span><input type="number" id="p-p" placeholder="0" min="0" step="0.1">
+        <input type="hidden" id="p-eid">
+        <div class="g2" style="margin-top:8px">
+          <button class="baddp" onclick="saveProd()">💾 حفظ</button>
+          <button onclick="cancelP()" id="p-cancel" style="display:none;background:#f5f5f5;border:1px solid #ddd;color:#666;border-radius:8px;padding:10px;cursor:pointer;font-size:13px;font-family:inherit">إلغاء</button>
+        </div>
+      </div>
+      <input type="text" id="p-s" placeholder="🔍 بحث في الأصناف..." oninput="renderProds()" style="margin-bottom:10px">
+      <div id="prods-c"></div>
+    </div>
+
+    <!-- التطبيقات -->
+    <div id="page-apps" class="page">
+      <div class="aform isapp">
+        <div class="aft" id="aft">➕ إضافة تطبيق دفع</div>
+        <span class="flbl">اسم التطبيق</span><input type="text" id="a-n" placeholder="مثال: Bank of Palestine...">
+        <span class="flbl">الاختصار (2-4 أحرف)</span><input type="text" id="a-s" placeholder="مثال: BoP، JP..." maxlength="4">
+        <input type="hidden" id="a-eid">
+        <div class="g2" style="margin-top:8px">
+          <button class="baddp isapp" onclick="saveApp()">💾 حفظ</button>
+          <button onclick="cancelA()" id="a-cancel" style="display:none;background:#f5f5f5;border:1px solid #ddd;color:#666;border-radius:8px;padding:10px;cursor:pointer;font-size:13px;font-family:inherit">إلغاء</button>
+        </div>
+      </div>
+      <div id="apps-c"></div>
+    </div>
+  </div><!-- end content -->
+
+  <!-- Bottom Nav -->
+  <nav class="bnav">
+    <button class="active" onclick="showPage('new',this)"><span class="ico">➕</span><span class="lbl">فاتورة</span></button>
+    <button onclick="showPage('list',this)"><span class="ico">📋</span><span class="lbl">السجلات</span></button>
+    <button onclick="showPage('debts',this)"><span class="ico">💰</span><span class="lbl">الديون</span></button>
+    <button onclick="showPage('reports',this)"><span class="ico">📊</span><span class="lbl">تقارير</span></button>
+    <button onclick="showPage('products',this)"><span class="ico">🏷️</span><span class="lbl">أصناف</span></button>
+    <button onclick="showPage('apps',this)"><span class="ico">📱</span><span class="lbl">تطبيقات</span></button>
+  </nav>
+</div>
+
+<!-- Modal -->
+<div class="mbg" id="mbg" onclick="closeM(event)"><div class="modal" id="mc"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TODAY=new Date().toISOString().split('T')[0];
+const NOW=new Date().toTimeString().slice(0,5);
+document.getElementById('f-date').value=TODAY;
+document.getElementById('f-time').value=NOW;
+document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('ar',{weekday:'short',month:'short',day:'numeric'});
+
+// Offline detection
+window.addEventListener('online',()=>document.getElementById('offline-bar').classList.remove('show'));
+window.addEventListener('offline',()=>document.getElementById('offline-bar').classList.add('show'));
+if(!navigator.onLine)document.getElementById('offline-bar').classList.add('show');
+
+let invoices=[],products=[],payApps=[];
+let listF='all',rp='today';
+
+function load(){
+  try{const r=localStorage.getItem('inv');if(r)invoices=JSON.parse(r);}catch(e){invoices=[];}
+  try{const r=localStorage.getItem('prod');if(r)products=JSON.parse(r);}catch(e){products=[];}
+  try{const r=localStorage.getItem('apps');if(r)payApps=JSON.parse(r);}catch(e){payApps=[];}
+  if(!payApps.length){
+    payApps=[{id:1001,name:'Bank of Palestine',short:'BoP'},{id:1002,name:'Jawwal Pay',short:'JP'},{id:1003,name:'Paltel Pay',short:'PT'}];
+    saveA();
+  }
+  renderList();renderDebts();renderReports();renderProds();renderApps();
+}
+function saveI(){try{localStorage.setItem('inv',JSON.stringify(invoices));}catch(e){toast('⚠️ خطأ في الحفظ');}}
+function saveP(){try{localStorage.setItem('prod',JSON.stringify(products));}catch(e){}}
+function saveA(){try{localStorage.setItem('apps',JSON.stringify(payApps));}catch(e){}}
+
+function pOpts(){
+  if(!products.length)return'<option value="">-- أضف أصنافاً أولاً --</option>';
+  return'<option value="">-- اختر صنف --</option>'+products.map(p=>`<option value="${p.id}" data-price="${p.price}">${p.name}${p.cat?' ('+p.cat+')':''} — ${p.price}₪</option>`).join('');
+}
+function addItem(){
+  const c=document.getElementById('items-c');
+  const d=document.createElement('div');d.className='ir';
+  d.innerHTML=`<select onchange="onPS(this)">${pOpts()}</select><input type="number" placeholder="1" min="0.1" step="0.1" value="1" oninput="calcT()"><input type="number" placeholder="0" min="0" step="0.1" oninput="calcT()" class="pi"><button class="bdel" onclick="this.closest('.ir').remove();calcT()">×</button>`;
+  c.appendChild(d);
+}
+function onPS(sel){const p=sel.options[sel.selectedIndex].dataset.price;if(p){sel.closest('.ir').querySelector('.pi').value=p;calcT();}}
+function getItems(){
+  return Array.from(document.querySelectorAll('.ir')).map(r=>{
+    const sel=r.querySelector('select'),ins=r.querySelectorAll('input'),opt=sel.options[sel.selectedIndex];
+    return{productId:sel.value,name:opt&&sel.value?opt.text.split(' —')[0].trim():'',qty:parseFloat(ins[0].value)||0,price:parseFloat(ins[1].value)||0};
+  }).filter(i=>i.name&&i.qty>0);
+}
+
+function aOpts(){
+  if(!payApps.length)return'<option value="">-- أضف تطبيقاً أولاً --</option>';
+  return'<option value="">-- اختر تطبيق --</option>'+payApps.map(a=>`<option value="${a.id}">${a.name} (${a.short})</option>`).join('');
+}
+function addPayApp(){
+  const c=document.getElementById('pay-c');
+  const d=document.createElement('div');d.className='pr';
+  d.innerHTML=`<select>${aOpts()}</select><input type="number" placeholder="0" min="0" step="0.1" oninput="calcT()"><button class="bdel" onclick="this.closest('.pr').remove();calcT()">×</button>`;
+  c.appendChild(d);calcT();
+}
+function getPays(){
+  return Array.from(document.querySelectorAll('.pr')).map(r=>{
+    const sel=r.querySelector('select'),inp=r.querySelector('input'),opt=sel.options[sel.selectedIndex];
+    return{appId:sel.value,name:opt&&sel.value?opt.text.split(' (')[0].trim():'',short:opt&&sel.value?(opt.text.match(/\((.+)\)/)||['',''])[1]:'',amt:parseFloat(inp.value)||0};
+  }).filter(p=>p.appId&&p.amt>0);
+}
+
+function calcT(){
+  const items=getItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
+  const pays=getPays(),tapp=pays.reduce((s,p)=>s+p.amt,0);
+  const cash=parseFloat(document.getElementById('f-cash').value)||0;
+  const debt=Math.max(0,total-tapp-cash);
+  document.getElementById('t-tot').textContent=total.toFixed(2)+' ₪';
+  document.getElementById('t-app').textContent=tapp.toFixed(2)+' ₪';
+  document.getElementById('t-cash').textContent=cash.toFixed(2)+' ₪';
+  document.getElementById('t-chips').innerHTML=pays.length?pays.map(p=>`<span class="chip">${p.name}: ${p.amt.toFixed(2)}₪</span>`).join(''):'';
+  const db=document.getElementById('t-debt');
+  if(debt>0){db.style.display='flex';document.getElementById('t-dv').textContent=debt.toFixed(2)+' ₪';}else db.style.display='none';
+}
+
+function saveInv(){
+  const name=document.getElementById('f-name').value.trim(),items=getItems();
+  if(!name){toast('⚠️ أدخل اسم الزبون');return;}
+  if(!items.length){toast('⚠️ أضف صنفاً واحداً على الأقل');return;}
+  const total=items.reduce((s,i)=>s+i.qty*i.price,0),pays=getPays(),tapp=pays.reduce((s,p)=>s+p.amt,0);
+  const cash=parseFloat(document.getElementById('f-cash').value)||0,debt=Math.max(0,total-tapp-cash);
+  invoices.unshift({id:Date.now(),date:document.getElementById('f-date').value,time:document.getElementById('f-time').value,name,phone:document.getElementById('f-phone').value,items,total,pays,paidApp:tapp,paidCash:cash,debt,note:document.getElementById('f-note').value,status:debt===0?'paid':(tapp+cash===0?'debt':'partial')});
+  saveI();resetForm();toast('✅ تم حفظ الفاتورة');renderList();renderDebts();renderReports();
+}
+function resetForm(){
+  ['f-name','f-phone','f-cash','f-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-date').value=TODAY;document.getElementById('f-time').value=NOW;
+  document.getElementById('items-c').innerHTML='';document.getElementById('pay-c').innerHTML='';
+  calcT();addItem();
+}
+
+function saveProd(){
+  const name=document.getElementById('p-n').value.trim(),price=parseFloat(document.getElementById('p-p').value)||0,cat=document.getElementById('p-c').value.trim(),eid=document.getElementById('p-eid').value;
+  if(!name){toast('⚠️ أدخل اسم الصنف');return;}
+  if(eid){const p=products.find(x=>x.id==eid);if(p){p.name=name;p.price=price;p.cat=cat;}toast('✅ تم التعديل');}
+  else{if(products.find(p=>p.name.toLowerCase()===name.toLowerCase())){toast('⚠️ الصنف موجود مسبقاً');return;}products.push({id:Date.now(),name,price,cat});toast('✅ تم إضافة الصنف');}
+  saveP();cancelP();renderProds();
+}
+function editProd(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  document.getElementById('p-n').value=p.name;document.getElementById('p-p').value=p.price;document.getElementById('p-c').value=p.cat||'';document.getElementById('p-eid').value=p.id;
+  document.getElementById('pft').textContent='✏️ تعديل الصنف';document.getElementById('p-cancel').style.display='block';
+  document.getElementById('page-products').scrollIntoView();
+}
+function cancelP(){['p-n','p-p','p-c','p-eid'].forEach(id=>document.getElementById(id).value='');document.getElementById('pft').textContent='➕ إضافة صنف جديد';document.getElementById('p-cancel').style.display='none';}
+function delProd(id){if(!confirm('حذف هذا الصنف؟'))return;products=products.filter(p=>p.id!==id);saveP();renderProds();toast('🗑 تم الحذف');}
+function renderProds(){
+  const q=(document.getElementById('p-s').value||'').toLowerCase(),c=document.getElementById('prods-c');
+  const f=products.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.cat||'').toLowerCase().includes(q));
+  if(!f.length){c.innerHTML='<div class="empty"><div class="eico">🏷️</div>لا توجد أصناف<br><small>أضف أصنافك من الأعلى</small></div>';return;}
+  const g={};f.forEach(p=>{const k=p.cat||'عام';if(!g[k])g[k]=[];g[k].push(p);});
+  c.innerHTML=Object.entries(g).map(([cat,ps])=>`<div style="margin-bottom:13px"><div style="font-size:11px;font-weight:600;color:#888;margin-bottom:6px;padding-right:2px">${cat}</div>${ps.map(p=>`<div class="prow"><div><div class="pn">${p.name}</div><div class="pp">${p.price} ₪</div></div><div class="racts"><button class="bedit" onclick="editProd(${p.id})">تعديل</button><button class="bdelprod" onclick="delProd(${p.id})">حذف</button></div></div>`).join('')}</div>`).join('');
+}
+
+function saveApp(){
+  const name=document.getElementById('a-n').value.trim(),short=document.getElementById('a-s').value.trim(),eid=document.getElementById('a-eid').value;
+  if(!name){toast('⚠️ أدخل اسم التطبيق');return;}
+  if(eid){const a=payApps.find(x=>x.id==eid);if(a){a.name=name;a.short=short||name.slice(0,3);}toast('✅ تم التعديل');}
+  else{payApps.push({id:Date.now(),name,short:short||name.slice(0,3)});toast('✅ تم الإضافة');}
+  saveA();cancelA();renderApps();
+}
+function editApp(id){
+  const a=payApps.find(x=>x.id===id);if(!a)return;
+  document.getElementById('a-n').value=a.name;document.getElementById('a-s').value=a.short;document.getElementById('a-eid').value=a.id;
+  document.getElementById('aft').textContent='✏️ تعديل التطبيق';document.getElementById('a-cancel').style.display='block';
+}
+function cancelA(){['a-n','a-s','a-eid'].forEach(id=>document.getElementById(id).value='');document.getElementById('aft').textContent='➕ إضافة تطبيق دفع';document.getElementById('a-cancel').style.display='none';}
+function delApp(id){if(!confirm('حذف هذا التطبيق؟'))return;payApps=payApps.filter(a=>a.id!==id);saveA();renderApps();toast('🗑 تم الحذف');}
+function renderApps(){
+  const c=document.getElementById('apps-c');
+  if(!payApps.length){c.innerHTML='<div class="empty"><div class="eico">📱</div>لا توجد تطبيقات</div>';return;}
+  c.innerHTML=payApps.map(a=>`<div class="prow"><div style="display:flex;align-items:center;gap:8px"><span class="aico">${a.short}</span><div><div class="pn">${a.name}</div><div class="pp" style="color:var(--capp)">${a.short}</div></div></div><div class="racts"><button class="bedit" onclick="editApp(${a.id})">تعديل</button><button class="bdelprod" onclick="delApp(${a.id})">حذف</button></div></div>`).join('');
+}
+
+function setF(f,btn){listF=f;document.querySelectorAll('#page-list .fbar button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderList();}
+function renderList(){
+  const q=(document.getElementById('s-inp').value||'').toLowerCase();
+  const data=invoices.filter(i=>{
+    if(listF==='paid'&&i.status!=='paid')return false;
+    if(listF==='partial'&&i.status!=='partial')return false;
+    if(listF==='debt'&&i.status!=='debt')return false;
+    return!q||i.name.toLowerCase().includes(q);
+  });
+  const c=document.getElementById('list-c');
+  if(!data.length){c.innerHTML='<div class="empty"><div class="eico">📋</div>لا توجد فواتير</div>';return;}
+  c.innerHTML=data.map(i=>`<div class="invcard" onclick="showInv(${i.id})">
+    <div class="invh"><span style="font-weight:600">${i.name}</span><span style="font-weight:700;color:var(--c1)">${i.total.toFixed(2)} ₪</span></div>
+    <div style="font-size:11px;color:#888;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+      <span>📅 ${i.date}</span><span>🕐 ${i.time}</span><span>${i.items.length} أصناف</span>
+      <span class="bdg ${i.status==='paid'?'bp':i.status==='partial'?'bpa':'bd'}">${i.status==='paid'?'مدفوع':i.status==='partial'?'جزئي':'دين'}</span>
+    </div>
+    ${(i.pays&&i.pays.length)?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px">${i.pays.map(p=>`<span class="chip" style="font-size:10px;padding:1px 7px">${p.short}: ${p.amt}₪</span>`).join('')}</div>`:''}
+    ${i.debt>0?`<div style="font-size:11px;color:var(--cdanger);margin-top:4px;font-weight:600">💸 متبقي: ${i.debt.toFixed(2)} ₪</div>`:''}
+  </div>`).join('');
+}
+
+function showInv(id){
+  const i=invoices.find(x=>x.id===id);if(!i)return;
+  document.getElementById('mc').innerHTML=`
+    <h3>${i.name} <button class="mc" onclick="closeM()">×</button></h3>
+    <div class="dr"><span class="dl">التاريخ</span><span>${i.date} — ${i.time}</span></div>
+    ${i.phone?`<div class="dr"><span class="dl">الجوال</span><a href="tel:${i.phone}" style="color:var(--c1)">${i.phone}</a></div>`:''}
+    <div style="margin:10px 0 5px;font-size:11px;font-weight:600;color:#888">الأصناف:</div>
+    ${i.items.map(it=>`<div class="dr"><span>${it.name} × ${it.qty}</span><span style="font-weight:600">${(it.qty*it.price).toFixed(2)}₪</span></div>`).join('')}
+    <div class="dr" style="font-weight:700;font-size:14px"><span class="dl">الإجمالي</span><span style="color:var(--c1)">${i.total.toFixed(2)} ₪</span></div>
+    <div style="margin:10px 0 5px;font-size:11px;font-weight:600;color:#888">طرق الدفع:</div>
+    ${(i.pays&&i.pays.length)?i.pays.map(p=>`<div class="dr"><span style="display:flex;align-items:center;gap:6px"><span class="aico">${p.short}</span>${p.name}</span><span style="font-weight:600">${p.amt.toFixed(2)} ₪</span></div>`).join(''):''}
+    ${i.paidCash>0?`<div class="dr"><span>💵 كاش</span><span style="font-weight:600">${i.paidCash.toFixed(2)} ₪</span></div>`:''}
+    ${i.debt>0?`<div class="dr"><span style="color:var(--cdanger)">💸 متبقي (دين)</span><span style="color:var(--cdanger);font-weight:700">${i.debt.toFixed(2)} ₪</span></div>`:''}
+    ${i.note?`<div class="dr"><span class="dl">ملاحظات</span><span>${i.note}</span></div>`:''}
+    ${i.debt>0?`<div style="margin-top:12px"><div style="font-size:11px;font-weight:600;color:#888;margin-bottom:8px">تسجيل السداد:</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      ${payApps.map(a=>`<button onclick="payD(${id},'app',${a.id})" style="background:var(--capp2);color:var(--capp);border:1px solid #818cf8;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:600">${a.short}</button>`).join('')}
+      <button onclick="payD(${id},'cash')" style="background:var(--c2);color:var(--c1);border:1px solid var(--c1);border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12px;font-family:inherit;font-weight:600">💵 كاش</button>
+    </div></div>`:''}
+    <button onclick="delInv(${id})" style="margin-top:14px;width:100%;background:none;border:1px solid var(--cdanger);color:var(--cdanger);border-radius:8px;padding:10px;cursor:pointer;font-size:13px;font-family:inherit">🗑 حذف الفاتورة</button>`;
+  document.getElementById('mbg').classList.add('open');
+}
+
+function payD(id,method,appId){
+  const i=invoices.find(x=>x.id===id);if(!i)return;
+  if(method==='app'){const a=payApps.find(x=>x.id===appId);if(a){if(!i.pays)i.pays=[];i.pays.push({appId:a.id,name:a.name,short:a.short,amt:i.debt});}i.paidApp=(i.paidApp||0)+i.debt;}
+  else i.paidCash+=i.debt;
+  i.debt=0;i.status='paid';
+  saveI();renderList();renderDebts();renderReports();closeM();toast('✅ تم تسجيل السداد');
+}
+function delInv(id){if(!confirm('حذف هذه الفاتورة؟'))return;invoices=invoices.filter(x=>x.id!==id);saveI();renderList();renderDebts();renderReports();closeM();toast('🗑 تم الحذف');}
+
+function renderDebts(){
+  const debts=invoices.filter(i=>i.debt>0),total=debts.reduce((s,i)=>s+i.debt,0),names=[...new Set(debts.map(i=>i.name))];
+  document.getElementById('d-tot').textContent=total.toFixed(2)+' ₪';
+  document.getElementById('d-cnt').textContent=names.length;
+  const c=document.getElementById('debts-c');
+  if(!debts.length){c.innerHTML='<div class="empty"><div class="eico">🎉</div>لا توجد ديون</div>';return;}
+  const g={};debts.forEach(i=>{if(!g[i.name])g[i.name]={total:0,invs:[],phone:i.phone};g[i.name].total+=i.debt;g[i.name].invs.push(i);});
+  c.innerHTML=Object.entries(g).sort((a,b)=>b[1].total-a[1].total).map(([name,gv])=>`<div class="card" style="cursor:pointer" onclick="showDd('${name}')">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:600">${name}</div><div style="font-size:11px;color:#888">${gv.phone||'—'} · ${gv.invs.length} فاتورة</div></div>
+      <div style="color:var(--cdanger);font-weight:700;font-size:16px">${gv.total.toFixed(2)} ₪</div>
+    </div></div>`).join('');
+}
+function showDd(name){
+  const g=invoices.filter(i=>i.name===name&&i.debt>0);
+  document.getElementById('mc').innerHTML=`<h3>ديون: ${name} <button class="mc" onclick="closeM()">×</button></h3>
+    ${g.map(i=>`<div class="dr"><span>${i.date} — ${i.items.map(x=>x.name).join('، ')}</span><span style="color:var(--cdanger);font-weight:600">${i.debt.toFixed(2)} ₪</span></div>`).join('')}
+    <div class="dr" style="font-weight:700"><span>الإجمالي</span><span style="color:var(--cdanger)">${g.reduce((s,i)=>s+i.debt,0).toFixed(2)} ₪</span></div>`;
+  document.getElementById('mbg').classList.add('open');
+}
+
+function setRP(p,btn){rp=p;document.querySelectorAll('#page-reports .fbar button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderReports();}
+function renderReports(){
+  const now=new Date();
+  const data=invoices.filter(i=>{
+    const d=new Date(i.date);
+    if(rp==='today')return i.date===TODAY;
+    if(rp==='week'){const w=new Date(now);w.setDate(w.getDate()-7);return d>=w;}
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  });
+  const sales=data.reduce((s,i)=>s+i.total,0),app=data.reduce((s,i)=>s+(i.paidApp||0),0),cash=data.reduce((s,i)=>s+i.paidCash,0),debt=data.reduce((s,i)=>s+i.debt,0);
+  document.getElementById('r-sales').textContent=sales.toFixed(2)+' ₪';
+  document.getElementById('r-app').textContent=app.toFixed(2)+' ₪';
+  document.getElementById('r-cash').textContent=cash.toFixed(2)+' ₪';
+  document.getElementById('r-inv').textContent=data.length;
+  document.getElementById('r-debt').textContent=debt.toFixed(2)+' ₪';
+  const am={};data.forEach(i=>{if(i.pays)i.pays.forEach(p=>{if(!am[p.name])am[p.name]=0;am[p.name]+=p.amt;});});
+  const as=Object.entries(am).sort((a,b)=>b[1]-a[1]);const ma=as[0]?.[1]||1;
+  document.getElementById('app-stats').innerHTML=as.length?as.map(([n,v])=>`<div class="br"><span class="brl">${n}</span><div class="brt"><div class="brf" style="width:${Math.round(v/ma*100)}%;background:var(--capp)"></div></div><span class="brv" style="color:var(--capp)">${v.toFixed(0)}₪</span></div>`).join(''):'<div class="empty" style="padding:12px">لا توجد بيانات</div>';
+  const im={};data.forEach(i=>i.items.forEach(it=>{if(!im[it.name])im[it.name]=0;im[it.name]+=it.qty*it.price;}));
+  const is=Object.entries(im).sort((a,b)=>b[1]-a[1]).slice(0,6);const mv=is[0]?.[1]||1;
+  document.getElementById('top-items').innerHTML=is.length?is.map(([n,v])=>`<div class="br"><span class="brl">${n}</span><div class="brt"><div class="brf" style="width:${Math.round(v/mv*100)}%"></div></div><span class="brv">${v.toFixed(0)}₪</span></div>`).join(''):'<div class="empty" style="padding:12px">لا توجد بيانات</div>';
+}
+
+function showPage(p,btn){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.bnav button').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');btn.classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  if(p==='list')renderList();if(p==='debts')renderDebts();if(p==='reports')renderReports();if(p==='products')renderProds();if(p==='apps')renderApps();
+}
+function closeM(e){if(!e||e.target===document.getElementById('mbg'))document.getElementById('mbg').classList.remove('open');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+// Service Worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+addItem();
+load();
+</script>
+</body>
+</html>
